@@ -9,31 +9,30 @@
 ## Web: https://eljatib.com
 #======================================
 
-##@@@Atencion en esta seccion de lectura de los datos
-###Ud. debe activar la siguiente linea
-#dbh<-read.csv("dlist.csv")
-#y desactivar esta
-df <- read.csv(paste(data.dir,"/dlist.csv",sep=""))
+## I. Datos
+library(biometrics)
+## revisar la metadata de
+#?treelistinve
+df<-subset(treelistinve,plot==16)
 head(df)
+sup.parce <- df$plot.size[1]
+names(df)
+dim(df)
+df<-data.frame(dbh=df[,"dbh"])
 ##@@@Fin a seccion de lectura de los datos
 
-##@@@Atencion en esta seccion sobre cargar un script con funciones
-###Ud. debe activar la siguiente linea
-#source("fxBal.R")
-#y desactivar esta
-source(paste(r.dir,"/fxBal.r",sep=""))
-##@@@Fin a seccion de cargado de un script
+##* calculo del area basal
+df$g <- gtree(x=df$dbh)
 
-plotsize <- 250
-df$g <- (pi/40000) * (df$dbh^2)
-df$fe <- 10000/plotsize
-df$xarea <- 1/df$fe
-df$garb.ha <- df$g*df$fe
-head(df)
-gha<-sum(df$garb.ha); gha
+#expandiendo a la hectarea
+df$fe <- 10000/sup.parce
+df$gtree.ha <- df$g*df$fe
+gha<-sum(df$gtree.ha); gha
+
 #aplicando la funcion "bal" para calcular el bal
-df$bal <- bal(df$g, df$xarea)
+df$bal <- bal(df$gtree.ha)
 head(df)
+
 ####
 #datos ordenados segun el area basal de cada arbol
 df0 <- df[with(df, order(g)),]
