@@ -33,22 +33,22 @@ hist(df$g)
 
 #expandiendo a la hectarea
 df$fe <- 10000/sup.parce
-df$gtree.ha <- df$g*df$fe
-df0<-df[,c("dbh","g","gtree.ha")]
+df$g.ha <- df$g*df$fe
+df0<-df[,c("dbh","g","g.ha")]
 ####
-df2 <- df0[with(df0, order(gtree.ha)),]
+df2 <- df0[with(df0, order(g.ha)),]
 df2
 
 #el area basal acumulada 
-df2$acu.gtree.ha <-cumsum(df2$gtree.ha)
+df2$acu.g.ha <-cumsum(df2$g.ha)
 #el area basal del rodal, en m2/ha
-gha <- max(df2$acu.gtree.ha); gha
+gha <- max(df2$acu.g.ha); gha
 #lo mismo se puede obtener con
-sum(df2$gtree.ha)
+sum(df2$g.ha)
 #proporcion del area basal acumulada-ordenada
-df2$p.acu.gtree.ha <- df2$acu.gtree.ha/gha
+df2$p.acu.g.ha <- df2$acu.g.ha/gha
 #el BAL
-df2$bal <- gha*(1-df2$p.acu.gtree.ha)
+df2$bal <- gha*(1-df2$p.acu.g.ha)
 #todo ordenado
 df2
 

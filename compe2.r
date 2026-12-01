@@ -26,11 +26,11 @@ df$g <- gtree(x=df$dbh)
 
 #expandiendo a la hectarea
 df$fe <- 10000/sup.parce
-df$gtree.ha <- df$g*df$fe
-gha<-sum(df$gtree.ha); gha
+df$g.ha <- df$g*df$fe
+gha<-sum(df$g.ha); gha
 
 #aplicando la funcion "bal" para calcular el bal
-df$bal <- bal(df$gtree.ha)
+df$bal <- bal(df$g.ha)
 head(df)
 
 ####
