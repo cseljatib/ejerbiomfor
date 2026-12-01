@@ -24,9 +24,9 @@ data(biomass2)
 df <- biomass2
 #?biomass2 #ejecutelo en la consola
 head(df)
-table(df$spp)
+table(df$spec)
 ##- Seleccionemos una sola especie
-df<-subset(df, spp=="White birch")
+df<-subset(df, spec=="White birch")
 dim(df)
 
 ##-Estadistica descriptiva

@@ -21,7 +21,7 @@ df <- biometrics::biomass2
 
 head(df)
 
-tapply(df$atot, df$spp, length)
+tapply(df$atot, df$spec, length)
 
 boxplot(df$dap)
 ##Estadistica descriptiva para variables de interes

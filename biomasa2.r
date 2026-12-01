@@ -27,9 +27,9 @@ mean(df$dap)
 descstat(df[,c("dap","atot","wtot","wfuste","wramas","whojas")])
 
 str(df)
-tapply(df$atot,df$spp,mean)
+tapply(df$atot,df$spec,mean)
 
-tapply(df$atot,df$spp,length)
+tapply(df$atot,df$spec,length)
 
 hist(df$dap)
 hist(df$wtot)

@@ -47,23 +47,23 @@ xyhist(x=df$dap,y=df$atot)
 ##! III. Descripcion por especie
 ##* @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 ##-Estadistica descriptiva por especie
-descstat(df[,c("dap","atot")],factor = df$spp, segregated = TRUE)
+descstat(df[,c("dap","atot")],factor = df$spec, segregated = TRUE)
 ##numero de observaciones (ojo que antes con descstat tambien se calculo)
-table(df$spp)
+table(df$spec)
 
 ##+ grafico de dispersion por especie
 require(lattice)
-xyplot(atot~dap|spp, data=df)
+xyplot(atot~dap|spec, data=df)
 
 ##? ===================================
 ##? seleccionando dos especies
-df<-subset(df.ori, spp=="WC" | spp=="GF")
-df$spp<-droplevels(df$spp) ## esto no es necesario
-table(df$spp)
+df<-subset(df.ori, spec=="WC" | spec=="GF")
+df$spec<-droplevels(df$spec) ## esto no es necesario
+table(df$spec)
 
-xyplot(atot~dap|spp, data=df)
-table(df$spp)
-xyplot(atot~dap,groups=spp, data=df)
+xyplot(atot~dap|spec, data=df)
+table(df$spec)
+xyplot(atot~dap,groups=spec, data=df)
 
 ##? ===================================
 
@@ -85,15 +85,15 @@ predstat(obs=df$atot,pre=df$y.m0,want.percent = TRUE)
 
 
 ##- Variante 1 del modelo base incluyendo el factor especie.
-mod1<- lm(atot~I(1/dap)+spp, data=df)
+mod1<- lm(atot~I(1/dap)+spec, data=df)
 summary(mod1)
 
 ##- Variante 2 del modelo base incluyendo el factor especie.
-mod2<- lm(atot~I(1/dap):spp, data=df)
+mod2<- lm(atot~I(1/dap):spec, data=df)
 summary(mod2)
 
 ##- Variante 3 del modelo base incluyendo el factor especie.
-mod3<- lm(atot~I(1/dap)*spp, data=df)
+mod3<- lm(atot~I(1/dap)*spec, data=df)
 summary(mod3)
 
 ##* revise la estadistica inferencia (pruebas de hipotesis) de

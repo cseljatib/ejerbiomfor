@@ -11,16 +11,15 @@
 #======================================
 
 ## I. Datos
-##@@@Atencion en esta seccion de lectura de los datos
-###Ud. debe activar la siguiente linea
-#dbh<-read.csv("dlist.csv")
-#y desactivar esta
-df <- read.csv(paste(data.dir,"/dlist.csv",sep=""))
+df<-subset(biometrics::treelistinve,plot==16)
 head(df)
+names(df)
+dim(df)
+df<-data.frame(dbh=df[,"dbh"])
 ##@@@Fin a seccion de lectura de los datos
 
 sup.parce <- 250
-df$g <- (pi/40000) * (df$dbh^2)
+df$g <- gtree(x=df$dbh)
 
 #distribucion diametrica
 hist(df$dbh)
