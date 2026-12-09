@@ -16,7 +16,7 @@
 ##                                                  *#
 ##> Profesor: Christian Salas Eljatib                *#
 ## E-mail: cseljatib AT gmail DOT com               *#
-##? Web: https://eljatib.com                         *#
+##? Web: https://eljatib.org                         *#
 ##* ==================================================*#
 #~~~~~~~
 #Datos a emplear
