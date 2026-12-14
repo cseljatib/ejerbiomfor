@@ -12,52 +12,45 @@
 ##                                                        /
 ##> Profesor: Christian Salas Eljatib                    /
 ## E-mail: christian.salas AT uchile DOT cl             /
-## Web: https://eljatib.com                            /
+## Web: https://eljatib.org                            /
 ##!===================================================/
 
 ##* @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 library(biometrics)
 data(eucaplot2)
 head(eucaplot2)
-?eucaplot2
+#?eucaplot2
 #~~~~~~~
 
 #asinacion de dataframe a objeto "df"
 df<-eucaplot2
 
+df$sup<-500 #sup.de la parcela
 #==============================
 #1) Calculo de densidad, area basal y volumen
 #==============================
 #1a) Densidad del rodal (arb/ha)
 #i. factor de expansion
-df$fe <- 10000/500
+df$fe <- 10000/df$sup
 head(df)
 #ii. la densidad N, en base a la parcela
 nha <- sum(df$fe)
 nha #en arb/ha
 
-#1b) Area basal del rodal (m2/ha)
-#i. area basal de cada arbol
-df$g <- (pi/40000)*df$dap^2
-#ii. area basal de cada arbol expandida a la hectarea
-df$garb.ha <- df$g * df$fe
-gha <- sum(df$garb.ha)
-gha
 
-#1c) Volumen del rodal (m3/ha)
+#1b) Volumen individual
 #i. estimacion de volumen (alternativa simple, factor de forma)
 ff <- 0.4 #factor de forma
 #ii. calculo del volumen de cada arbol
-df$v <- df$g*df$atot*ff
-#iii. volumen de cada arbol expandido a la hectarea
-df$varb.ha <- df$v * df$fe
-vha <- sum(df$varb.ha)
-vha
+df$v <- gtree(df$dap)*df$atot*ff
 
-#las variables de rodal son entonces
-nha
-gha
-vha
+head(df)
+
+df$parc<-1
+var.pplot<-standvar(data=df,plot.id="parc",plot.area="sup",d="dap",h="atot",y="v")
+var.pplot
+
+var.pplot$nha
 
 #==============================
 #2) Tabla de rodal
@@ -89,35 +82,40 @@ barplot(trodal,las=1,col="blue",
 abline(h=0)
 
 #==============================
-#4) Area basal, altura media, y volumen
-#por clase diametrica
+#4) Tabla de rodal
 #==============================
-#4a) Area basal por clase diametrica
-gha.cd<-g.por.clase.diam<-tapply(df$garb.ha,df$clase.d,sum)
-gha.cd
+standtab(data=df,plot.area="sup",y.for.class = "dap",yclass.amp = w.amp)
+
+
+#incluye el area basal
+standtab(data=df,plot.area="sup",y.for.class = "dap",yclass.amp = w.amp,want.basal.area = TRUE)
+
+
+#==============================
+#4) Tabla de rodal y existencias
+#==============================
+tre<-standtab(data=df,plot.area="sup",y.for.class = "dap",yclass.amp = w.amp,,want.basal.area = TRUE,htree.var = "atot",y="v",vtree.var = "v")
+
+tre
+
 #comparar el resultado de 
-sum(gha.cd)
+sum(tre$gha.cl)
 #....con
-gha
+gha<-var.pplot$gha
 
 #4b) Volumen por clase diametrica
-vha.cd<-v.por.clase.diam<-tapply(df$varb.ha,df$clase.d,sum)
-vha.cd
-#comparar el resultado de 
-sum(vha.cd)
+sum(tre$vha.cl)
 #....con
+vha<-var.pplot$v.ha
 vha
 
 ##Distribucion del volumen por clase diametrica
-barplot(vha.cd,las=1,col="yellow",
-        ylab="Volumen (m3/ha)", xlab="Clase diametrica (cm)")
+barplot(tre$vha.cl,las=1,col="yellow",
+        ylab="Volumen (m3/ha)", xlab="Clase diametrica (cm)",names.arg = tre$dap.class)
 abline(h=0)
 
-#4c) Altura media por clase diametrica
-hmed.cd<-tapply(df$atot,df$clase.d,mean)
-hmed.cd
-#calculo de altura media del "rodal"
-hmed.tr <- sum(hmed.cd*trodal)/nha
+#4c) calculo de altura media del "rodal"
+hmed.tr <- sum(tre$atotave.cl*tre$nha.cl)/nha
 hmed.tr
 
 #==============================
@@ -125,14 +123,12 @@ hmed.tr
 # incluya una fila con el total
 #==============================
 #tabla de rodal y existencias
-trodal
-cd<-as.numeric(rownames(trodal)) 
-tab1<-data.frame(cd,nha.cd,gha.cd,hmed.cd,vha.cd)
-tab1
+tre
+cd<-as.numeric(rownames(tre)) 
 tab2<-data.frame("Total",nha,gha,hmed.tr,vha)
-names(tab2) <- names(tab1)
+names(tab2) <- names(tre)
 ##la tabla de rodal y existencias, con fila de total
-tre.total <- rbind(tab1,tab2)
+tre.total <- rbind(tre,tab2)
 tre.total
 
 #~~~~~~~~
