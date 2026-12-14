@@ -67,7 +67,7 @@ sort(unique(df$clase.d))
 df
 
 #iii. Creando la tabla rodal
-nha.cd<-trodal<-tapply(df$fe, df$clase.d, sum)
+trodal<-tapply(df$fe, df$clase.d, sum)
 trodal
 #comparar el resultado de 
 sum(trodal)
