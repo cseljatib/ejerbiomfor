@@ -1,6 +1,5 @@
 #!==================================================*#
 #- Script: "estructura3.r"
-#* In short: 'estructura3'                          *#
 #* Sobre:  Genera una tabla de rodal y existencias  *#
 #*  a partir de datos a nivel de arbol en varias    *#
 #*  parcelas de muestreo. El script se organiza como*#
@@ -27,11 +26,12 @@
 ##!===================================================/
 
 ##* @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+library(datana)
 #Datos a emplear
 library(biometrics)
 head(radiatapl2)
 #?radiatapl2
-library(datana)
+
 #~~~~~~~
 
 #asignacion de dataframe a objeto "df"
@@ -55,108 +55,26 @@ table(df$parce)
 
 n.parcelas<-length(unique(df$parce))
 n.parcelas
-df$sup<-150
+df$sup.parce<-150
 
 #==============================
-#1) Calculo de N y G por parcela
+#1) Calculo de N 
 #==============================
 #1a) densidad por parcela
 #i. factor de expansion
-df$fe <- 10000/df$sup
+df$fe <- 10000/df$sup.parce
 head(df)
 
 #ii. la densidad a nivel "de rodal/ha" (N), por parcela
 nha.ppar<-tapply(df$fe,df$parce,sum)
 nha.ppar
 
-#1b) area basal por parcela
-#i. area basal de cada arbol
-df$g <- gtree(df$dap)
-
-#ii. area basal de cada arbol expandida a la hectarea
-df$garb.ha <- df$g * df$fe
-#iii. area basal por parcela
-gha.ppar<-tapply(df$garb.ha,df$parce,sum)
-gha.ppar
 
 #==============================
-#1c) Creando una dataframe con los resultados
-# de Variables de estado de rodal por parcela
+#2) Estimacion de la altura
 #==============================
-#tenemos los siguientes resultados, y los 
-# asignaremos a objetos con nombres estandares
-N<-nha.ppar;G<-gha.ppar;
-#Dg<-sqrt((G/N)*(40000/pi))
-Dg<-dg.fx(n=N,g=G)
-varest.ppar<-data.frame(N,G,Dg)
-varest.ppar
-
-tab.out<-varest.ppar
-row.names(tab.out)
-Parcela <- row.names(tab.out)
-Parcela
-tab.out<-cbind(Parcela,varest.ppar)
-tab.out
-descstat(data=tab.out,y=c("N","G","Dg"),decnum = 3)
-
-#guardando las medias de las variables de estado de rodal
-nha.med <- mean(tab.out$N);nha.med;
-gha.med <- mean(tab.out$G);gha.med;
-dg.med <- mean(tab.out$Dg);dg.med
-
 #==============================
-#2) Tabla de rodal del muestreo (i.e., tabla
-# de rodal media)
-#==============================
-#i. sobre amplitud de clases de diametros a emplear
-range(df$dap)
-diff(range(df$dap))/2
-w.amp <- 2
-#ii. asignacion de clase diametrica a cada arbol
-df<-assigncl(data=df,variable = "dap",wclass = w.amp,name.class = "clase.d")
-unique(df$clase.d)
-sort(unique(df$clase.d))
-length(unique(df$clase.d))
-
-#iii. factor expansion del muestreo, "fe.muestreo" 
-n.parcelas
-df$fe.muestreo <- df$fe/n.parcelas
-df$garb.muestreo <- df$g * df$fe.muestreo
-head(df)
-
-
-#iv. tabla de rodal del muestreo
-trodal<-tapply(df$fe.muestreo, df$clase.d, sum)
-trodal
-#comparar el resultado de 
-sum(trodal)
-#....con
-nha.med
-
-descstat(data=tab.out,y=c("N","G","Dg"),decnum = 3)
-
-nha.cd<-trodal
-#==============================
-#3) Grafico de distribucion diametrica media
-#==============================
-barplot(trodal,las=1,col="green",
-        xlab="Clase diametrica (cm)", ylab="Densidad (arb/ha)")
-abline(h=0)
-
-#==============================
-#4) Area basal media del rodal por clase diametrica
-#==============================
-gha.cd<-tapply(df$garb.muestreo, df$clase.d, sum)
-gha.cd
-#comparar el resultado de 
-sum(gha.cd)
-#....con
-gha.med
-
-descstat(data=tab.out,y=c("N","G","Dg"),decnum = 3)
-
-#==============================
-#5) Ajuste modelo altura-diametro
+#2a) Ajuste modelo altura-diametro
 #==============================
 #datos...
 descstat(data=df,y=c("dap","atot"),decnum = 3)
@@ -189,7 +107,7 @@ m1 <- lm(atot ~ I(log(1/(1+(dap/10)))), data=df1)
 summary(m1)
 
 #==============================
-#6) Predecir altura a arboles no muestra
+#2b) Predecir altura a arboles no muestra
 #==============================
 #predecir las alturas con el modelo
 ##modelo dendrometrico: conservar las alturas medidas, y solo
@@ -197,7 +115,7 @@ summary(m1)
 #como logramos lo anterior?
 df$h.aju <- predict(m1, newdata = df)
 summary(df$h.aju)
-df$h.final <- df$h.aju
+df$hf <- df$h.aju
 
 #porcion de arboles donde no se midio la altura
 df0 <- df[is.na(df$atot),]
@@ -208,7 +126,7 @@ tail(df0)
 df1 <- df[!is.na(df$atot),]
 dim(df1)
 head(df1)
-df1$h.final <- df1$atot
+df1$hf <- df1$atot
 #finalmente tenemos el tree list o listado de arboles con todas las variables
 # necesarias
 trl <- rbind(df0,df1)
@@ -217,20 +135,137 @@ head(trl)
 ###termino de prediccion segun modelo dendrometrico
 # establecido para la altura
 
-summary(trl$h.final)
+summary(trl$hf)
+
+#==============================
+#3) Estimacion de volumen individual
+#==============================
+#i. estimacion de volumen (alternativa simple, factor de forma)
+ff <- 0.3 #factor de forma
+#ii. calculo del volumen de cada arbol
+trl$v <- gtree(trl$dap)*trl$hf*ff
+summary(trl$v)
+
+
+#==============================
+#4) Revisando el listado de arboles
+#==============================
+head(trl)
+str(trl)
+
+#==============================
+#5) Calculo de variables de estado de rodal
+# por parcela
+#==============================
+#funcion standvar, del paquete biometrics
+varrod.ppar<-standvar(data=trl,plot.id ="parce",plot.area="sup.parce",
+                      d="dap",h="hf",y=c("v"))
+varrod.ppar
+
+
+#==============================
+# estadistica descriptiva muestreo 
+
+descstat(data=varrod.ppar,y=c("nha","gha","dg","vha"))
+
+#guardando las medias de las variables de estado de rodal
+nha.med <- mean(varrod.ppar$nha);nha.med;
+gha.med <- mean(varrod.ppar$gha);gha.med;
+vha.med <- mean(varrod.ppar$vha);vha.med;
+
+#==============================
+#6) Tabla de rodal del muestreo (i.e., tabla
+# de rodal media)
+#==============================
+#i. sobre amplitud de clases de diametros a emplear
+range(trl$dap)
+diff(range(trl$dap))/2
+w.amp <- 2
+#ii. asigna clase diametrica a cada arbol
+## funcion assigncl() de paquete datana
+trl<-assigncl(data=trl,variable = "dap",wclass = w.amp)
+head(trl)
+unique(trl$dap.cl)
+sort(unique(trl$dap.cl))
+length(unique(trl$dap.cl))
+
+#6a) Tabla de rodal, por parcela
+trod.pplot<-standtab(data = trl, plot.area = "sup.parce",
+                    y.for.class = "dap",yclass.amp = w.amp,
+                    plot.id="parce",out.byplotid=TRUE)
+
+head(trod.pplot,14)
+tail(trod.pplot,14)
+#tabla de rodal media
+trod.med<-tapply(trod.pplot$nha.cl,trod.pplot$dap.cl,mean)
+#comparando 
+sum(trod.med)
+nha.med
+
+#6b. Tabla de rodal del muestreo (media)
+trod<-standtab(data = trl, plot.area = "sup.parce",
+                    y.for.class = "dap",yclass.amp = w.amp,
+                    plot.id="parce",out.byplotid=FALSE)
+trod
+
+#comparando 
+sum(trod$nha.cl)
+nha.med
+
+#==============================
+#7) Grafico de distribucion diametrica media
+#==============================
+barplot(trod$nha.cl,las=1,col="green",
+        xlab="Clase diametrica (cm)", ylab="Densidad (arb/ha)",
+        names.arg = trod$dap.cl)
+abline(h=0)
+
+
+head(trl)
+#==============================
+#8) Tabla de rodal y existencias 
+#==============================
+#8a) por parcela
+tre.pplot<-standtab(data=trl,plot.area="sup.parce",y.for.class = "dap",
+              yclass.amp = w.amp,want.basal.area = TRUE,
+              htree.var = "hf",y="v",vtree.var = "v",
+              plot.id="parce",out.byplotid=TRUE)
+
+head(tre.pplot,14)
+tail(tre.pplot,14)
+
+#8b) tabla de rodal y existencias media del muestreo
+##camino largo, por ejemplo con gha
+tre.g.med<-tapply(tre.pplot$gha.cl,trod.pplot$dap.cl,mean)
+#comparando 
+sum(tre.g.med)
+gha.med
+
+##camino largo, por ejemplo con vha
+tre.v.med<-tapply(tre.pplot$vha.cl,trod.pplot$dap.cl,mean)
+#comparando 
+sum(tre.v.med)
+vha.med
+
+tre<-standtab(data=trl,plot.area="sup.parce",y.for.class = "dap",
+              yclass.amp = w.amp,want.basal.area = TRUE,
+              htree.var = "hf",y="v",vtree.var = "v",
+              plot.id="parce",out.byplotid=FALSE)
+
+tre
 
 #==============================
 #7. Calculo de alt. media y volumen por parcela.
 #==============================
 #7a). altura media (Hm) por parcela
-hmed.ppar<-tapply(trl$h.final,trl$parce,mean)
+hmed.ppar<-tapply(trl$hf,trl$parce,mean)
 hmed.ppar
 
 #7b) volumen por parcela
 #i. estimacion de volumen (alternativa simple, factor de forma)
 ff <- 0.3 #factor de forma
 #ii. calculo del volumen de cada arbol
-trl$v <- trl$g*trl$h.final*ff
+trl$v <- trl$g*trl$hf*ff
 #iii. volumen de cada arbol expandido a la hectarea
 trl$varb.ha <- trl$v * trl$fe
 #iv. volumen basal por parcela
@@ -258,12 +293,12 @@ tab.out2
 #8) Tabla de rodal y existencia media
 #==============================
 #8a) altura media por clase diametrica
-hmed.cd<-tapply(trl$h.final, trl$clase.d, mean)
+hmed.cd<-tapply(trl$hf, trl$dap.cl, mean)
 hmed.cd
 
 #8b) Volumen medio del rodal por clase diametrica
 trl$varb.muestreo <- trl$v * trl$fe.muestreo
-vha.cd<-tapply(trl$varb.muestreo, trl$clase.d, sum)
+vha.cd<-tapply(trl$varb.muestreo, trl$dap.cl, sum)
 vha.cd
 sum(vha.cd)
 #comparar con

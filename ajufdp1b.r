@@ -112,7 +112,7 @@ sum(trod$nha.cl)
 ##- IV. Aplicando el modelo ajustado
 ##- @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 ## (a) generando una tabla de rodal
-cdap<-trod$dap.class
+cdap<-trod$dap.cl
 nha.cd<-trod$nha.cl
 lim.inf <- cdap-(amp.diam/2);lim.inf
 lim.sup <- cdap+(amp.diam/2);lim.sup

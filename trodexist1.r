@@ -16,6 +16,7 @@
 ##!===================================================/
 
 ##* @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+library(datana)
 library(biometrics)
 data(eucaplot2)
 head(eucaplot2)
@@ -24,14 +25,19 @@ head(eucaplot2)
 
 #asinacion de dataframe a objeto "df"
 df<-eucaplot2
-
-df$sup<-500 #sup.de la parcela
 #==============================
-#1) Calculo de densidad, area basal y volumen
+#1) Calculo de densidad
 #==============================
 #1a) Densidad del rodal (arb/ha)
 #i. factor de expansion
-df$fe <- 10000/df$sup
+df$sup.parce<-500
+
+#==============================
+#1) Calculo de N por parcela
+#==============================
+#1a) densidad por parcela
+#i. factor de expansion
+df$fe <- 10000/df$sup.parce
 head(df)
 #ii. la densidad N, en base a la parcela
 nha <- sum(df$fe)
@@ -43,11 +49,11 @@ nha #en arb/ha
 ff <- 0.4 #factor de forma
 #ii. calculo del volumen de cada arbol
 df$v <- gtree(df$dap)*df$atot*ff
+summary(df$v)
 
 head(df)
 
-df$parc<-1
-var.pplot<-standvar(data=df,plot.id="parc",plot.area="sup",d="dap",h="atot",y="v")
+var.pplot<-standvar(data=df,plot.area="sup.parce",d="dap",h="atot",y="v")
 var.pplot
 
 var.pplot$nha
@@ -60,76 +66,86 @@ range(df$dap)
 diff(range(df$dap))/2
 w.amp <- 2
 #ii. asignacion de clase diametrica a cada arbol
-library(datana)
+##* funcion assigncl() de paquete datana
+head(df)
 df<-assigncl(data=df,variable = "dap",wclass = w.amp,name.class = "clase.d")
 unique(df$clase.d)
 sort(unique(df$clase.d))
 df
 
 #iii. Creando la tabla rodal
-trodal<-tapply(df$fe, df$clase.d, sum)
-trodal
+#en general es esto
+tapply(df$fe, df$clase.d, sum)
 #comparar el resultado de 
-sum(trodal)
+sum(tapply(df$fe, df$clase.d, sum))
 #....con
 nha
 
 #==============================
-#3) Grafico de distribucion diametrica
-#==============================
-barplot(trodal,las=1,col="blue",
-        xlab="Clase diametrica (cm)", ylab="Densidad (arb/ha)")
-abline(h=0)
-
-#==============================
 #4) Tabla de rodal
 #==============================
-standtab(data=df,plot.area="sup",y.for.class = "dap",yclass.amp = w.amp)
+trod<-standtab(data=df,plot.area="sup.parce",y.for.class = "dap",
+         yclass.amp = w.amp)
+trod
+#comparando
+sum(trod$nha.cl)
+nha
+
+#==============================
+#4b) Grafico de distribucion diametrica
+#==============================
+barplot(trod$nha.cl,las=1,col="gray",xlab="Clase diametrica (cm)",
+        ylab="Densidad (arb/ha)",names.arg = trod$dap.class)
+abline(h=0)
+
 
 
 #incluye el area basal
-standtab(data=df,plot.area="sup",y.for.class = "dap",yclass.amp = w.amp,want.basal.area = TRUE)
+standtab(data=df,plot.area="sup.parce",y.for.class = "dap",
+         yclass.amp = w.amp,want.basal.area = TRUE)
 
 
 #==============================
-#4) Tabla de rodal y existencias
+#5) Tabla de rodal y existencias
 #==============================
-tre<-standtab(data=df,plot.area="sup",y.for.class = "dap",yclass.amp = w.amp,,want.basal.area = TRUE,htree.var = "atot",y="v",vtree.var = "v")
+tre<-standtab(data=df,plot.area="sup.parce",y.for.class = "dap",
+              yclass.amp = w.amp,want.basal.area = TRUE,
+              htree.var = "atot",y="v",vtree.var = "v")
 
 tre
 
 #comparar el resultado de 
 sum(tre$gha.cl)
 #....con
-gha<-var.pplot$gha
+gha<-var.pplot$gha; gha
 
-#4b) Volumen por clase diametrica
+#5b) Volumen por clase diametrica
 sum(tre$vha.cl)
 #....con
-vha<-var.pplot$v.ha
-vha
+vha<-var.pplot$vha;vha
 
 ##Distribucion del volumen por clase diametrica
 barplot(tre$vha.cl,las=1,col="yellow",
-        ylab="Volumen (m3/ha)", xlab="Clase diametrica (cm)",names.arg = tre$dap.class)
+        ylab="Volumen (m3/ha)", xlab="Clase diametrica (cm)",
+        names.arg = tre$dap.class)
 abline(h=0)
 
 #4c) calculo de altura media del "rodal"
-hmed.tr <- sum(tre$atotave.cl*tre$nha.cl)/nha
+hmed.tr <- sum(tre$atot.ave.cl*tre$nha.cl)/nha
 hmed.tr
+
 
 #==============================
 #Bonus: Prepara tabla de rodal y existencia que
 # incluya una fila con el total
 #==============================
-#tabla de rodal y existencias
-tre
-cd<-as.numeric(rownames(tre)) 
-tab2<-data.frame("Total",nha,gha,hmed.tr,vha)
-names(tab2) <- names(tre)
-##la tabla de rodal y existencias, con fila de total
-tre.total <- rbind(tre,tab2)
+#opcion 'add.final.row'
+tre.total<-standtab(data=df,plot.area="sup.parce",y.for.class = "dap",
+              yclass.amp = w.amp,want.basal.area = TRUE,
+              htree.var = "atot",y="v",vtree.var = "v",add.total.row=TRUE)
+
 tre.total
+
 
 #~~~~~~~~
 ##Guarda esta ultima tabla de rodal y existencia, que incluye 

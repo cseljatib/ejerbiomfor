@@ -21,6 +21,7 @@
 ##* ==================================================*#
 #~~~~~~~
 #Datos a emplear
+library(datana)
 library(biometrics)
 head(radiatapl2)
 #?radiatapl2
@@ -66,10 +67,13 @@ nha.med<-mean(nha.ppar)
 nha.med
 
 #==============================
-#2) Ajuste modelo altura-diametro
+#2) Estimacion de la altura individual
+#==============================
+#==============================
+#2a) Ajuste modelo altura-diametro
 #==============================
 #datos...
-descstat(df[,c("dap","atot")])
+descstat(data=df,y=c("dap","atot"))
 #5a) Ajuste de modelo de altura
 #solo arboles con registro de altura
 df1 <- na.omit(df)
@@ -99,7 +103,7 @@ m1 <- lm(atot ~ I(1/dap), data=df1)
 summary(m1)
 
 #==============================
-#6) Predecir altura a arboles no muestra
+#2b) Predecir altura a arboles no muestra
 #==============================
 #predecir las alturas con el modelo
 ##modelo dendrometrico: conservar las alturas medidas, y solo
@@ -129,27 +133,37 @@ dim(trl)
 
 summary(trl$h.final)
 
-
-## volumen individual
+#==============================
+#3) Estimacion de volumen individual
+#==============================
 ## v=b0+b1*(d^2*h), donde
 ## b0.hat=0.0195213, b1.hat=0.0000282, d es el dap en cm, h es la
 ## altura total en m, y v es el volumen total en m3scc.
 trl$v<-0.0195213+0.0000282*(trl$dap^2*trl$h.final)
 summary(trl$v)
+
+
+#==============================
+#4) Revisando el listado de arboles
+#==============================
 head(trl)
 str(trl)
 
-#ocupando funcion standvar, del paquete biometrics
-varrod.ppar<-standvar(data=trl,plot.id ="parce",plot.area="sup.parce",d="dap",h="h.final",y=c("v"))
+#==============================
+#5) Calculo de variables de estado de rodal
+# por parcela
+#==============================
+#funcion standvar, del paquete biometrics
+varrod.ppar<-standvar(data=trl,plot.id ="parce",plot.area="sup.parce",
+                  d="dap",h="h.final",y=c("v"))
 varrod.ppar
 
-varrod.ppar
-
+dim(varrod.ppar)
 
 #estadigrafos
-descstat(data=varrod.ppar,y=c("nha","gha","dg","hdom","v.ha"))
+descstat(data=varrod.ppar,y=c("nha","gha","dg","hdom","vha"))
 
-descstat(data=varrod.ppar,y=c("nha","gha","dg","hdom","v.ha"),full=TRUE)
+descstat(data=varrod.ppar,y=c("nha","gha","dg","hdom","vha"),full=TRUE)
 
 ##+ ===============================
 
