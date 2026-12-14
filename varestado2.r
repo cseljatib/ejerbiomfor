@@ -25,12 +25,14 @@ head(eucaplot2)
 
 #asinacion de dataframe a objeto "df"
 df<-eucaplot2
+
+df$sup.parce<-500 #sup. de la parcela de muestreo
 #==============================
 #1) Calculo de variables N y G
 #==============================
 #1a. Calculo de la densidad (o "N" segun la iufro)
 #i. factor de expansion
-df$fe <- 10000/500
+df$fe <- 10000/df$sup.parce
 head(df)
 #ii. la densidad a nivel "de rodal" (N)
 nha <- sum(df$fe)
@@ -38,12 +40,12 @@ nha #en arb/ha
 
 #1b. Calculo del area basal (o "G" segun la iufro)
 #i. area basal de cada arbol
-df$g <- (pi/40000)*df$dap^2
-head(df)
-summary(df$g)
+gtree(x=df$dap)
+summary(gtree(x=df$dap))
 
 #ii. area basal de cada arbol expandida a la hectarea
-df$garb.ha <- df$g * df$fe
+#b. area basal de cada arbol expanidada
+df$garb.ha <- gtree(x=df$dap) * df$fe
 head(df)
 
 #iii. el area basal a nivel de "rodal" (G)
@@ -57,7 +59,7 @@ gha
 # estimacion mediante factor de forma
 ff <- 0.3 #factor de forma
 #ii. calculo del volumen de cada arbol
-df$v <- df$g*df$atot*ff
+df$v <- gtree(x=df$dap)*df$atot*ff
 summary(df$v)
 #ii. volumen de cada arbol expandido a la hectarea
 df$varb.ha <- df$v * df$fe
