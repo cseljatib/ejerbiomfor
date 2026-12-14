@@ -19,11 +19,14 @@
 #*  clases de diametro, para el muestreo.           *#
 #*  9. Genera la tabla de rodal y existencias media.*#
 #*                                                  *#
-#? Profesor: Christian Salas Eljatib                *#
-#* E-mail: cseljatib AT gmail DOT com               *#
-#* Web: https://eljatib.com                         *#
-#!==================================================*#
-#~~~~~~~
+##---------------------------------------------------------/ 
+##                                                        /
+##> Profesor: Christian Salas Eljatib                    /
+## E-mail: christian.salas AT uchile DOT cl             /
+## Web: https://eljatib.org                            /
+##!===================================================/
+
+##* @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 #Datos a emplear
 library(biometrics)
 head(radiatapl2)
@@ -52,14 +55,14 @@ table(df$parce)
 
 n.parcelas<-length(unique(df$parce))
 n.parcelas
-sup.parce<-150
+df$sup<-150
 
 #==============================
 #1) Calculo de N y G por parcela
 #==============================
 #1a) densidad por parcela
 #i. factor de expansion
-df$fe <- 10000/sup.parce
+df$fe <- 10000/df$sup
 head(df)
 
 #ii. la densidad a nivel "de rodal/ha" (N), por parcela
@@ -68,7 +71,8 @@ nha.ppar
 
 #1b) area basal por parcela
 #i. area basal de cada arbol
-df$g <- (pi/40000)*df$dap^2
+df$g <- gtree(df$dap)
+
 #ii. area basal de cada arbol expandida a la hectarea
 df$garb.ha <- df$g * df$fe
 #iii. area basal por parcela
