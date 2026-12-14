@@ -2,7 +2,8 @@
 ##- Sobre:  Estimacion (realista) de volumen a nivel de rodal    /
 ##+ Detalles:  empleando un modelo de altura para los arboles   /
 ## que no cuentan con la medicion de dicha variable            /
-##* Ejemplo: Datos de una parcela de muestreo (data=eucaplotr)/
+##* Ejemplo: Funcion standvar() y con datos de una parcela de /
+## muestreo (data=eucaplotr2)                                 /
 ##? Mas detalles: El script se organiza como sigue:          /
 ##  1. Calculo de densidad y area basal.                    /
 ##  2. Identificar arboles muestra.                        /
@@ -22,6 +23,7 @@
 ##!@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 ##+## I. Datos para ejemplo
 ##!@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+library(datana)
 library(biometrics)
 
 #?eucaplotr2
@@ -30,40 +32,26 @@ library(biometrics)
 df<-eucaplotr2
 head(df)
 
-library(datana)
+
 # note que ahora
 descstat(df[, c("dap", "atot")])
 # no todos los arboles tienen medicion de altura (n distinto en dap y atot)
 
 df
 
+df$sup.parce<-500 #sup. de la parcela de muestreo
+
 #==============================
 #1) Calculo de variables N y G
 #==============================
 #1a. Calculo de la densidad (o "N" segun la iufro)
 #i. factor de expansion
-df$fe <- 10000/500
+df$fe <- 10000/df$sup.parce
 head(df)
 #ii. la densidad a nivel "de rodal" (N)
 nha <- sum(df$fe)
 nha #en arb/ha
 
-##+ 1b. Calculo del area basal (o "G" segun la iufro)
-##- i. area basal de cada arbol
-## puede ser mediante
-(pi/40000)*df$dap^2
-##- o bien con la funcion gtree() del paquete biometrics
-df$g<-gtree(df$dap)
-head(df)
-summary(df$g)
-
-##- ii. area basal de cada arbol expandida a la hectarea
-df$garb.ha <- df$g * df$fe
-head(df)
-
-##- iii. el area basal a nivel de "rodal" (G)
-gha <- sum(df$garb.ha)
-gha
 
 #=====================================
 #2) Identificando los arboles muestra
@@ -94,8 +82,12 @@ dim(df)
 
 table(df$muestra.h)
 
+#==============================
+#3) Listado de arboles con variables necesarias
+#==============================
+#3a). Variable altura
 #=====================================
-#3) Ajuste de un modelo de altura-diametro
+#3a1) Ajuste de un modelo de altura-diametro
 #=====================================
 nrow(df.aju)
 #i. graficando
@@ -116,7 +108,7 @@ head(df[,c("dap","atot","muestra.h","h.pred")])
 
 
 #=====================================
-#4) Aplicando el modelo dendrometrico establecido
+#3a2) Aplicando prediccion segun modelo dendrometrico
 #=====================================
 #solo emplearemos la prediccion de la altura para los arboles
 # que no cuentan con altura medida, es decir, los no-muestra.
@@ -150,34 +142,48 @@ df[,c("dap","atot","muestra.h","h.pred","h.final")]
 # para aquellos arboles a los cuales no se les midio
 # la altura en terreno
 
-
-##volumen
-## usaremos un factor de forma
-## ff=v/v_r
-## v=ff * v_r 
+# la altura la tenemos en la columna 'h.final'
+##====================================
+##3b). Variable volumen individual
+##====================================
+## estimandolo mediante factor de forma
 ff <- 0.3 #factor de forma
-#luego el volumen de cada arbol
 df$v <- df$g*df$h.final*ff
-#el volumen de cada arbol expandido a la hectarea
-df$varb.ha <- df$v * df$fe
-vha <- sum(df$varb.ha)
-vha
 
-##ahora estimaremos el volumen, pero no mediante
-# un factor de forma, que es una simplificacion, sino
-# que mediante una funcion de volumen
-df$v2 <- 0.0195213+0.0000282*(df$dap^2*df$h.final) 
-df$varb2.ha <- df$v2 * df$fe
+#ii. estimar volumen mediante una funcion de volumen
+df$v2 <- 0.0195213+0.0000282*(df$dap^2*df$h.final)
 
-vha2 <- sum(df$varb2.ha)
-vha2
-#compare este volumen con el anterior calculado
-c(vha,vha2)
+#==============================
+#4) El listado de arboles completo
+#==============================
+trl<-df  #el 'tree list'
+head(trl)
+descstat(data=trl,y=c("dap","atot","v","v2"))
+
+#==============================
+#5) Calculo variables de rodal-- densidad, area basal, diam, altura y
+# volumen 
+#==============================
+##5a) usando funcion standvar() de biometrics
+var.pplot<-standvar(data=trl,plot.area="sup.parce",d="dap",
+                    h="atot",y="v")
+var.pplot
+##5b) considerando mas variables agregadas
+##considere, adicionar a la opcion 'y' mas variables agregadas.
+update(var.pplot,y=c("v","v2"))
+
+var.pplot2<-update(var.pplot,y=c("v","v2"))
+var.pplot2
+
+##compare los objetos 'var.pplot' con 'var.pplot2'
+
 
 ##+ ===============================
 ##*Tarea, preguntas, y asi reforzar lo estudiado:
 ## - en cuanto varia el volumen agregado (V), si se emplea un modelo
 ## de altura-diametro de la siguiente forma h=b0+b1(1/d)?
+## - el resultado anterior depende mas de la estimacion de volumen o 
+## de la estimacion de la altura?
 ##+ ===============================
 
 #?╔═════════════════╗

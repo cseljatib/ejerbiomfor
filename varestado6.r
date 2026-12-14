@@ -21,8 +21,11 @@ data(eucaplot2)
 ##?eucaplot2
 df<-eucaplot2
 head(df)
+
+df$sup.parce<-500 #sup. de la parcela de muestreo
 #primero calculemos la densidad
-df$fe <- 10000/500
+#i. factor de expansion
+df$fe <- 10000/df$sup.parce
 nha <- sum(df$fe)
 nha
 ## luego calcular el area basal de cada arbol

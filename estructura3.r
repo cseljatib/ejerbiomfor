@@ -66,8 +66,8 @@ df$fe <- 10000/df$sup.parce
 head(df)
 
 #ii. la densidad a nivel "de rodal/ha" (N), por parcela
-nha.ppar<-tapply(df$fe,df$parce,sum)
-nha.ppar
+nha.pp<-tapply(df$fe,df$parce,sum)
+nha.pp
 
 
 #==============================
@@ -157,21 +157,22 @@ str(trl)
 #5) Calculo de variables de estado de rodal
 # por parcela
 #==============================
-#funcion standvar, del paquete biometrics
-varrod.ppar<-standvar(data=trl,plot.id ="parce",plot.area="sup.parce",
+#funcion standvar, del paquete biometrics var rodal por parcela
+varrod.pp<-standvar(data=trl,plot.id ="parce",plot.area="sup.parce",
                       d="dap",h="hf",y=c("v"))
-varrod.ppar
+varrod.pp
 
 
 #==============================
 # estadistica descriptiva muestreo 
-
-descstat(data=varrod.ppar,y=c("nha","gha","dg","vha"))
+descstat(data=varrod.pp,y=c("nha","gha","dg","vha"))
 
 #guardando las medias de las variables de estado de rodal
-nha.med <- mean(varrod.ppar$nha);nha.med;
-gha.med <- mean(varrod.ppar$gha);gha.med;
-vha.med <- mean(varrod.ppar$vha);vha.med;
+nha.med <- mean(varrod.pp$nha);nha.med;
+gha.med <- mean(varrod.pp$gha);gha.med;
+dg.med <- mean(varrod.pp$dg);dg.med;
+h.med <- mean(varrod.pp$hmean);h.med;
+vha.med <- mean(varrod.pp$vha);vha.med;
 
 #==============================
 #6) Tabla de rodal del muestreo (i.e., tabla
@@ -190,14 +191,14 @@ sort(unique(trl$dap.cl))
 length(unique(trl$dap.cl))
 
 #6a) Tabla de rodal, por parcela
-trod.pplot<-standtab(data = trl, plot.area = "sup.parce",
+trod.pp<-standtab(data = trl, plot.area = "sup.parce",
                     y.for.class = "dap",yclass.amp = w.amp,
                     plot.id="parce",out.byplotid=TRUE)
 
-head(trod.pplot,14)
-tail(trod.pplot,14)
+head(trod.pp,14)
+tail(trod.pp,14)
 #tabla de rodal media
-trod.med<-tapply(trod.pplot$nha.cl,trod.pplot$dap.cl,mean)
+trod.med<-tapply(trod.pp$nha.cl,trod.pp$dap.cl,mean)
 #comparando 
 sum(trod.med)
 nha.med
@@ -226,23 +227,23 @@ head(trl)
 #8) Tabla de rodal y existencias 
 #==============================
 #8a) por parcela
-tre.pplot<-standtab(data=trl,plot.area="sup.parce",y.for.class = "dap",
+tre.pp<-standtab(data=trl,plot.area="sup.parce",y.for.class = "dap",
               yclass.amp = w.amp,want.basal.area = TRUE,
               htree.var = "hf",y="v",vtree.var = "v",
               plot.id="parce",out.byplotid=TRUE)
 
-head(tre.pplot,14)
-tail(tre.pplot,14)
+head(tre.pp,14)
+tail(tre.pp,14)
 
 #8b) tabla de rodal y existencias media del muestreo
 ##camino largo, por ejemplo con gha
-tre.g.med<-tapply(tre.pplot$gha.cl,trod.pplot$dap.cl,mean)
+tre.g.med<-tapply(tre.pp$gha.cl,trod.pp$dap.cl,mean)
 #comparando 
 sum(tre.g.med)
 gha.med
 
 ##camino largo, por ejemplo con vha
-tre.v.med<-tapply(tre.pplot$vha.cl,trod.pplot$dap.cl,mean)
+tre.v.med<-tapply(tre.pp$vha.cl,trod.pp$dap.cl,mean)
 #comparando 
 sum(tre.v.med)
 vha.med
@@ -264,7 +265,6 @@ gha.med
 sum(tre$vha.cl)
 #....con
 vha.med
-
 
 tre
 

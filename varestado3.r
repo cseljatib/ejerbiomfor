@@ -33,7 +33,7 @@ df<-eucaplot2
 
 df$sup.parce<-500 #sup. de la parcela de muestreo
 #==============================
-#1) Calculo de la variable N
+##* 1) Calculo de la variable N
 #==============================
 #1a. Calculo de la densidad (o "N" segun la iufro)
 #i. factor de expansion
@@ -44,7 +44,7 @@ nha <- sum(df$fe)
 nha #en arb/ha
 
 #==============================
-#2) Calculo variables de rodal--solo dependen del diametro
+##* 2) Calculo variables de rodal--solo dependen del diametro
 #==============================
 ##2a) que solo dependen exclusivamente del diametro y conteo
 varngd.pp<- standvar(data=df,plot.area="sup.parce",d="dap")
@@ -52,7 +52,7 @@ varngd.pp
 # es decir, N, G, y diametros representativos de rodal
 
 #==============================
-#3) Listado de arboles con variables necesarias
+##* 3) Listado de arboles con variables necesarias
 #==============================
 #3a). Variable altura y volumen
 # la altura la tenemos, nos falta estimar volumen
@@ -62,7 +62,14 @@ ff <- 0.3 #factor de forma
 df$v <- (gtree(x=df$dap))*df$atot*ff
 
 #==============================
-#4) Calculo variables de rodal--todas
+##* 4) El listado de arboles completo
+#==============================
+trl<-df  #el 'tree list'
+head(trl)
+descstat(data=trl,y=c("dap","atot","v"))
+
+#==============================
+##* 5) Calculo variables de rodal--todas
 #==============================
 ##considere, adicionar a la funcion anterior, la variable altura 'h' 
 #y una mas agregada, en este caso el volumen.
@@ -75,7 +82,7 @@ var.pplot$nha
 
 
 #=====================
-#5) Calculo del volumen del rodal mediante un modelo de volumen
+##* 6) Estimacion de volumen mediante un modelo de volumen
 #=====================
 #i. mediante una funcion de volumen
 df$v2 <- 0.0195213+0.0000282*(df$dap^2*df$atot)
@@ -83,11 +90,12 @@ df$v2 <- 0.0195213+0.0000282*(df$dap^2*df$atot)
 var.pplot2<-update(varngd.pp,h="atot",y=c("v","v2"))
 var.pplot2
 
+##compare los objetos 'var.pplot' con 'var.pplot2'
+
 #~~~~~~~~~
 #Compare los volumenes de rodal, mediante ambas alternativas
 # de estimacion del volumen individual
 c(var.pplot2$vha,var.pplot2$v2ha)
-
 
 
 #╔═════════════════╗
