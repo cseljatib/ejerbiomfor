@@ -57,7 +57,8 @@ head(df)
 varngd.pp<- standvar(data=df,plot.area="sup.parce",d="dap")
 varngd.pp
 
-##agregando a lo anterior, la variable altura ('h') y una mas agregada.
+##+ agregando a lo anterior, la variable altura ('h') y una mas agregada
+#* note el uso de la opcion update implementado para standvar()
 update(varngd.pp,h="atot",y="v")
 
 var.pplot<-update(varngd.pp,h="atot",y="v")
