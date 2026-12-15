@@ -88,10 +88,9 @@ nha
 ##========================================
 ##* 3c) Grafico de distribucion diametrica
 #=========================================
-barplot(trod$nha.cl,las=1,col="gray",xlab="Clase diametrica (cm)",
-        ylab="Densidad (arb/ha)",names.arg = trod$dap.cl)
-abline(h=0)
-
+##compara lo anterior con
+sizedplot(trod,xlab="Clase diametrica (cm)",
+          ylab="Densidad (arb/ha)")
 
 #@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 ##* . Bonus!!
@@ -111,7 +110,10 @@ trod.tot
 ## (Activar la siguiente linea)
 #write.csv(trod.tot,file="tabrodal.csv",row.names=FALSE)
 #~~~~~~~~
-
+#* otra forma de realizar el grafico
+barplot(trod$nha.cl,las=1,col="gray",xlab="Clase diametrica (cm)",
+        ylab="Densidad (arb/ha)",names.arg = trod$dap.cl)
+abline(h=0)
 
 #╔══════════════════════╗
 #║ Fin del script:      ║

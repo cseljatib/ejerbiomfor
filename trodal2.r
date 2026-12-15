@@ -1,12 +1,12 @@
-##! Script: "trodal1.r"                                             /
+##! Script: "trodal2.r"                                             /
 ##+ Sobre:  Construccion de tabla de rodal y grafico distribucion  /
-##  diametrica.                                                   /
+##  diametrica segregada por un factor.                           /
 ##- Detalles: El script se organiza como sigue: calculo de       /
 ##  densidad; segrega la variable anterior por clases de        /   
 ##  diametro, o clases diametricas (tabla de rodal); y crea    /  
 ##  grafico de distribucion diametrica.                       /
 ##? Ejemplo: Emplea datos provenientes de una parcela de     /
-##  muestreo (dataframe= eucaplot2).                        /
+##  muestreo (dataframe= llancahue2).                       /
 ##---------------------------------------------------------/ 
 ##                                                        /
 ##> Profesor: Christian Salas Eljatib                    /
@@ -23,15 +23,15 @@ library(biometrics)
 ##* @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 ##- Datos
 ##* @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-head(eucaplot2)
+head(llancahue2)
 #Activar siguiente linea para ver metadata
-#?eucaplot2
+#?llancahue2
 
 #asigna de dataframe a objeto "df"
-df<-eucaplot2
+df<-llancahue2
 
 #superficie de la parcela de muestreo
-df$sup.parce<-500
+df$sup.parce<-130*70
 dim(df)
 
 ##==============================
@@ -51,7 +51,7 @@ nha #en arb/ha
 trl<-df
 head(trl)
 
-descstat(data=trl,y=c("dap","atot"))
+descstat(data=trl,y=c("dap"))
 
 ##===================================
 ##* 3) Tabla de rodal
@@ -59,7 +59,8 @@ descstat(data=trl,y=c("dap","atot"))
 #i. sobre amplitud de clases de diametros a emplear
 range(trl$dap)
 diff(range(trl$dap))/2
-w.amp <- 2
+diff(range(trl$dap))/5
+w.amp <- 5
 ##* 3a). asignacion de clase diametrica a cada arbol
 ##. funcion assigncl() de paquete datana
 head(trl)
@@ -88,33 +89,27 @@ nha
 ##========================================
 ##* 3c) Grafico de distribucion diametrica
 #=========================================
-barplot(trod$nha.cl,las=1,col="gray",xlab="Clase diametrica (cm)",
-        ylab="Densidad (arb/ha)",names.arg = trod$dap.cl)
-abline(h=0)
+sizedplot(trod,xlab="Clase diametrica (cm)",
+          ylab="Densidad (arb/ha)")
 
 
 ##===================================
 ##* 4) Tabla de rodal segregada por un factor
 #==============================
 head(trl)
-table(trl$clase.copa)
-trod.dosel<-update(trod, factvar="clase.copa")
-trod.dosel
+table(trl$spec)
+trod.spec<-update(trod, factvar="spec")
+st<-trod.spec
 
-standtab(data=trl,plot.area="sup.parce",y.for.class = "dap",
-               yclass.amp = w.amp)
+sizedplot(st,xlab="Clase diametrica (cm)",
+          ylab="Densidad (arb/ha)")
+sizedplot(st, legend.pos = "topleft")
 
-#@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-##* . Bonus!!
-#@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-#==============================
-##+ Prepara tabla de rodal que
-# incluya una fila con el total
-#==============================
-#opcion 'add.total.row'
-trod.tot<-update(trod, add.total.row = TRUE)
-trod.tot
-
+#cambiando colores
+sizedplot(st, palette = "Viridis")
+sizedplot(st, palette = "Set 2")
+sizedplot(st, palette = "Blues 3")
+sizedplot(st, palette = "Viridis", legend.title = "Species")
 
 #~~~~~~~~
 ##Guarda esta ultima tabla de rodal, que incluye 
