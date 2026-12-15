@@ -23,19 +23,15 @@ head(eucaplot2)
 #?eucaplot2
 #~~~~~~~
 
-#asinacion de dataframe a objeto "df"
+#asigna de dataframe a objeto "df"
 df<-eucaplot2
-#==============================
-#1) Calculo de densidad
-#==============================
-#1a) Densidad del rodal (arb/ha)
-#i. factor de expansion
+
+#superficie de la parcela de muestreo
 df$sup.parce<-500
 
-#==============================
-#1) Calculo de N por parcela
-#==============================
-#1a) densidad por parcela
+##==============================
+##* 1) Calculo de densidad (N, i.e., numero de arb/ha)
+##==============================
 #i. factor de expansion
 df$fe <- 10000/df$sup.parce
 head(df)
@@ -43,18 +39,31 @@ head(df)
 nha <- sum(df$fe)
 nha #en arb/ha
 
-
-#1b) Volumen individual
+##==============================
+##* 2. Listado de arbol con variables individuales
+##==============================
+##2a) Altura individual
+# ya esta para todos los arboles
+#2b) Volumen individual
 #i. estimacion de volumen (alternativa simple, factor de forma)
 ff <- 0.4 #factor de forma
 #ii. calculo del volumen de cada arbol
 df$v <- gtree(df$dap)*df$atot*ff
 summary(df$v)
 
-head(df)
+##==============================
+##* 3. El listado de arboles "construido"
+##==============================
+trl<-df
+head(trl)
 
+descstat(data=trl,y=c("dap","atot","v"))
+
+##===================================
+##* 4. Variables de estado de rodal
+##===================================
 ##solo variables que dependen exclusivamente del diametro y conteo
-varngd.pp<- standvar(data=df,plot.area="sup.parce",d="dap")
+varngd.pp<- standvar(data=trl,plot.area="sup.parce",d="dap")
 varngd.pp
 
 ##+ agregando a lo anterior, la variable altura ('h') y una mas agregada
@@ -66,56 +75,57 @@ var.pplot
 
 var.pplot$nha
 
-#==============================
-#2) Tabla de rodal
-#==============================
-#2a). sobre amplitud de clases de diametros a emplear
-range(df$dap)
-diff(range(df$dap))/2
-w.amp <- 2
-#ii. asignacion de clase diametrica a cada arbol
-##* funcion assigncl() de paquete datana
-head(df)
-df<-assigncl(data=df,variable = "dap",wclass = w.amp,name.class = "clase.d")
-unique(df$clase.d)
-sort(unique(df$clase.d))
-df
 
-#iii. Creando la tabla rodal
+##===================================
+##* 5) Tabla de rodal
+#==============================
+#i. sobre amplitud de clases de diametros a emplear
+range(trl$dap)
+diff(range(trl$dap))/2
+w.amp <- 2
+#5a). asignacion de clase diametrica a cada arbol
+##* funcion assigncl() de paquete datana
+head(trl)
+trl<-assigncl(data=trl,variable = "dap",wclass = w.amp,name.class = "clase.d")
+unique(trl$clase.d)
+sort(unique(trl$clase.d))
+trl
+
+#camino "largo" para crear una tabla rodal
 #en general es esto
-tapply(df$fe, df$clase.d, sum)
+tapply(trl$fe, trl$clase.d, sum)
 #comparar el resultado de 
-sum(tapply(df$fe, df$clase.d, sum))
+sum(tapply(trl$fe, trl$clase.d, sum))
 #....con
 nha
 #==============================
-#4b) Empleando la funcion stantab() para constuir la tabla de rodal
+#5b) Empleando la funcion stantab() para constuir la tabla de rodal
 #==============================
-trod<-standtab(data=df,plot.area="sup.parce",y.for.class = "dap",
+trod<-standtab(data=trl,plot.area="sup.parce",y.for.class = "dap",
          yclass.amp = w.amp)
 trod
 #comparando
 sum(trod$nha.cl)
 nha
 
-#==============================
-#4c) Grafico de distribucion diametrica
-#==============================
+##========================================
+##*5c) Grafico de distribucion diametrica
+#=========================================
 barplot(trod$nha.cl,las=1,col="gray",xlab="Clase diametrica (cm)",
-        ylab="Densidad (arb/ha)",names.arg = trod$dap.class)
+        ylab="Densidad (arb/ha)",names.arg = trod$dap.cl)
 abline(h=0)
 
 
 
 #Tabla de rodal que incluye el area basal
-standtab(data=df,plot.area="sup.parce",y.for.class = "dap",
+standtab(data=trl,plot.area="sup.parce",y.for.class = "dap",
          yclass.amp = w.amp,want.basal.area = TRUE)
 
 
-#==============================
-#5) Tabla de rodal y existencias
-#==============================
-tre<-standtab(data=df,plot.area="sup.parce",y.for.class = "dap",
+##===================================
+##* 6) Tabla de rodal y existencias
+#====================================
+tre<-standtab(data=trl,plot.area="sup.parce",y.for.class = "dap",
               yclass.amp = w.amp,want.basal.area = TRUE,
               htree.var = "atot",y="v",vtree.var = "v")
 
@@ -134,7 +144,7 @@ vha<-var.pplot$vha;vha
 ##Distribucion del volumen por clase diametrica
 barplot(tre$vha.cl,las=1,col="yellow",
         ylab="Volumen (m3/ha)", xlab="Clase diametrica (cm)",
-        names.arg = tre$dap.class)
+        names.arg = tre$dap.cl)
 abline(h=0)
 
 
