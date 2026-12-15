@@ -86,21 +86,21 @@ w.amp <- 2
 #5a). asignacion de clase diametrica a cada arbol
 ##* funcion assigncl() de paquete datana
 head(trl)
-trl<-assigncl(data=trl,variable = "dap",wclass = w.amp,name.class = "clase.d")
-unique(trl$clase.d)
-sort(unique(trl$clase.d))
+trl<-assigncl(data=trl,variable = "dap",wclass = w.amp)
+unique(trl$dap.cl)
+sort(unique(trl$dap.cl))
 trl
 
 #camino "largo" para crear una tabla rodal
 #en general es esto
-tapply(trl$fe, trl$clase.d, sum)
+tapply(trl$fe, trl$dap.cl, sum)
 #comparar el resultado de 
-sum(tapply(trl$fe, trl$clase.d, sum))
+sum(tapply(trl$fe, trl$dap.cl, sum))
 #....con
 nha
-#==============================
-#5b) Empleando la funcion stantab() para constuir la tabla de rodal
-#==============================
+#=====================================================================
+##* 5b) Empleando la funcion stantab() para constuir la tabla de rodal
+#=====================================================================
 trod<-standtab(data=trl,plot.area="sup.parce",y.for.class = "dap",
          yclass.amp = w.amp)
 trod
@@ -109,7 +109,7 @@ sum(trod$nha.cl)
 nha
 
 ##========================================
-##*5c) Grafico de distribucion diametrica
+##* 5c) Grafico de distribucion diametrica
 #=========================================
 barplot(trod$nha.cl,las=1,col="gray",xlab="Clase diametrica (cm)",
         ylab="Densidad (arb/ha)",names.arg = trod$dap.cl)

@@ -11,29 +11,34 @@
 ##                                                        /
 ##> Profesor: Christian Salas Eljatib                    /
 ## E-mail: christian.salas AT uchile DOT cl             /
-## Web: https://eljatib.com                            /
+## Web: https://eljatib.org                            /
 ##!===================================================/
 
 ##* @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 ##- I. Datos
 ##* @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+library(datana)
 library(biometrics)
 head(eucaplot2)
 #Activar siguiente linea para ver metadata
 #?eucaplot2
-df <- eucaplot2
-df
+
+#asigna de dataframe a objeto "df"
+df<-eucaplot2
+
+#superficie de la parcela de muestreo
+df$sup.parce<-500
 dim(df)
 
-library(datana)
+
 descstat(df[,c("dap","atot")])
-#@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-### II. Calculo de la densidad (o "N" segun la IUFRO)
-#@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+##==============================
+##* 1) Calculo de densidad (N, i.e., numero de arb/ha)
+##==============================
 #i. factor de expansion
-df$fe <- 10000/500
+df$fe <- 10000/df$sup.parce
 head(df)
-#ii. la densidad a nivel "de rodal" (N)
+#ii. la densidad N, en base a la parcela
 nha <- sum(df$fe)
 nha #en arb/ha
 
