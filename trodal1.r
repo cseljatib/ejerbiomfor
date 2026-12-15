@@ -15,10 +15,14 @@
 ##!===================================================/
 
 ##* @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-##- I. Datos
+##- Paquetes
 ##* @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 library(datana)
 library(biometrics)
+
+##* @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+##- Datos
+##* @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 head(eucaplot2)
 #Activar siguiente linea para ver metadata
 #?eucaplot2
@@ -82,7 +86,7 @@ sum(trod$nha.cl)
 nha
 
 ##========================================
-##* 4c) Grafico de distribucion diametrica
+##* 3c) Grafico de distribucion diametrica
 #=========================================
 barplot(trod$nha.cl,las=1,col="gray",xlab="Clase diametrica (cm)",
         ylab="Densidad (arb/ha)",names.arg = trod$dap.cl)
