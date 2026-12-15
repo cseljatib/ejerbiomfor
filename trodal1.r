@@ -30,8 +30,6 @@ df<-eucaplot2
 df$sup.parce<-500
 dim(df)
 
-
-descstat(df[,c("dap","atot")])
 ##==============================
 ##* 1) Calculo de densidad (N, i.e., numero de arb/ha)
 ##==============================
@@ -42,62 +40,72 @@ head(df)
 nha <- sum(df$fe)
 nha #en arb/ha
 
-##* @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-##- III. Construccion tabla de rodal
-##* @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-##+ (i). sobre amplitud de clases de diametros a emplear
-rango.d<-range(df$dap);rango.d
-min.d<-range(df$dap)[1];max.d<-range(df$dap)[2];
 
-diff(rango.d)/2
+##==============================
+##* 2. El listado de arboles (con variables necesarias)
+##==============================
+trl<-df
+head(trl)
 
+descstat(data=trl,y=c("dap","atot"))
+
+##===================================
+##* 3) Tabla de rodal
+#==============================
+#i. sobre amplitud de clases de diametros a emplear
+range(trl$dap)
+diff(range(trl$dap))/2
 w.amp <- 2
-##+ (ii) Asignacion de clase diametrica a cada arbol
-## empleando funcion assigncl() de paquete datana
-df<-assigncl(data=df,variable = "dap",wclass = w.amp,name.class = "clase.d")
-df
-table(df$clase.d)
-unique(df$clase.d)
-sort(unique(df$clase.d))
+##* 3a). asignacion de clase diametrica a cada arbol
+##. funcion assigncl() de paquete datana
+head(trl)
+trl<-assigncl(data=trl,variable = "dap",wclass = w.amp)
+unique(trl$dap.cl)
+sort(unique(trl$dap.cl))
+trl
 
-##iii. Creando la tabla rodal
-trodal<-tapply(df$fe, df$clase.d, sum)
-trodal
+#camino "largo" para crear una tabla rodal
+#en general es esto
+tapply(trl$fe, trl$dap.cl, sum)
 #comparar el resultado de 
-sum(trodal)
+sum(tapply(trl$fe, trl$dap.cl, sum))
 #....con
 nha
+#=====================================================================
+##* 3b) Empleando la funcion stantab() para constuir la tabla de rodal
+#=====================================================================
+trod<-standtab(data=trl,plot.area="sup.parce",y.for.class = "dap",
+         yclass.amp = w.amp)
+trod
+#comparando
+sum(trod$nha.cl)
+nha
 
-#@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-### IV. Grafico de distribucion diametrica
-#@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-barplot(trodal,las=1, xlab="Clase diametrica (cm)",
-        ylab="Densidad (arb/ha)")
+##========================================
+##* 4c) Grafico de distribucion diametrica
+#=========================================
+barplot(trod$nha.cl,las=1,col="gray",xlab="Clase diametrica (cm)",
+        ylab="Densidad (arb/ha)",names.arg = trod$dap.cl)
 abline(h=0)
 
 
-
 #@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-### V. Bonus!!
+##* . Bonus!!
 #@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 #==============================
-#Prepara tabla de rodal que
+##+ Prepara tabla de rodal que
 # incluya una fila con el total
 #==============================
-nha.cd<-trodal
-clase.d<-as.numeric(rownames(trodal)) 
-tab1<-data.frame(clase.d,nha.cd)
-tab1
-tab2<-data.frame("Total",nha)
-names(tab2) <- names(tab1)
-trodal.total <- rbind(tab1,tab2)
-trodal.total
+#opcion 'add.total.row'
+trod.tot<-update(trod, add.total.row = TRUE)
+trod.tot
+
 
 #~~~~~~~~
 ##Guarda esta ultima tabla de rodal, que incluye 
 ## una fila con el total, a un archivo fisico. 
 ## (Activar la siguiente linea)
-#write.csv(trodal.total,file="tabrodal.csv",row.names=FALSE)
+#write.csv(trod.tot,file="tabrodal.csv",row.names=FALSE)
 #~~~~~~~~
 
 

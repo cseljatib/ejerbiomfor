@@ -154,14 +154,14 @@ abline(h=0)
 ##+ Prepara tabla de rodal y existencia que
 # incluya una fila con el total
 #opcion 'add.total.row'
-tre.total<-update(tre, add.total.row = TRUE)
-tre.total
+tre.tot<-update(tre, add.total.row = TRUE)
+tre.tot
 
 #~~~~~~~~
 ##+ Guarda esta ultima tabla de rodal y existencia, que incluye 
 ## una fila con el total, a un archivo fisico. 
 ## (Activar la siguiente linea)
-#write.csv(tre.total,file="tabrodalEx.csv",row.names=FALSE)
+#write.csv(tre.tot,file="tabrodalEx.csv",row.names=FALSE)
 #~~~~~~~~
 ##+ Como se debe calcular la altura media del rodal, a partir de una
 # tabla de rodal y existencias?
