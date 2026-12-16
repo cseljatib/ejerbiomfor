@@ -199,7 +199,7 @@ head(trod.pp,14)
 tail(trod.pp,14)
 
 
-sizedplot(st2, panel = "parce", panel.ncol = 2)
+sizedplot(trod.pp, panel = "parce", panel.ncol = 2)
 
 #tabla de rodal media
 trod.med<-tapply(trod.pp$nha.cl,trod.pp$dap.cl,mean)

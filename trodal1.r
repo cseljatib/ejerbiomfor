@@ -5,8 +5,8 @@
 ##  densidad; segrega la variable anterior por clases de        /   
 ##  diametro, o clases diametricas (tabla de rodal); y crea    /  
 ##  grafico de distribucion diametrica.                       /
-##? Ejemplo: Emplea datos provenientes de una parcela de     /
-##  muestreo (dataframe= eucaplot2).                        /
+##- Ejemplo: Emplea datos provenientes de una parcela de     /
+##*  muestreo (dataframe= eucaplot2).                       /
 ##---------------------------------------------------------/ 
 ##                                                        /
 ##> Profesor: Christian Salas Eljatib                    /
@@ -76,9 +76,9 @@ sum(tapply(trl$fe, trl$dap.cl, sum))
 #....con
 nha
 #=====================================================================
-##* 3b) Empleando la funcion stantab() para constuir la tabla de rodal
+##* 3b) Usando la funcion sizedplot() para constuir la tabla de rodal
 #=====================================================================
-trod<-standtab(data=trl,plot.area="sup.parce",y.for.class = "dap",
+trod<-sizedtab(data=trl,plot.area="sup.parce",y.for.class = "dap",
          yclass.amp = w.amp)
 trod
 #comparando
@@ -88,9 +88,8 @@ nha
 ##========================================
 ##* 3c) Grafico de distribucion diametrica
 #=========================================
-##compara lo anterior con
-sizedplot(trod,xlab="Clase diametrica (cm)",
-          ylab="Densidad (arb/ha)")
+##Graficando la distribucion diametrica de la densidad
+sizedplot(trod,xlab="Clase diamétrica (cm)",ylab="Densidad (arb/ha)")
 
 #@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 ##* . Bonus!!
@@ -111,7 +110,7 @@ trod.tot
 #write.csv(trod.tot,file="tabrodal.csv",row.names=FALSE)
 #~~~~~~~~
 #* otra forma de realizar el grafico
-barplot(trod$nha.cl,las=1,col="gray",xlab="Clase diametrica (cm)",
+barplot(trod$nha.cl,las=1,col="blue",xlab="Clase diamétrica (cm)",
         ylab="Densidad (arb/ha)",names.arg = trod$dap.cl)
 abline(h=0)
 

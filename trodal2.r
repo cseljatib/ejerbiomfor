@@ -1,12 +1,12 @@
 ##! Script: "trodal2.r"                                             /
 ##+ Sobre:  Construccion de tabla de rodal y grafico distribucion  /
-##  diametrica segregada por un factor.                           /
+##>  diametrica segregada por un factor.                          /
 ##- Detalles: El script se organiza como sigue: calculo de       /
 ##  densidad; segrega la variable anterior por clases de        /   
 ##  diametro, o clases diametricas (tabla de rodal); y crea    /  
 ##  grafico de distribucion diametrica.                       /
-##? Ejemplo: Emplea datos provenientes de una parcela de     /
-##  muestreo (dataframe= llancahue2).                       /
+##- Ejemplo: Emplea datos provenientes de una parcela de     /
+##*  muestreo (dataframe= llancahue2).                      /
 ##---------------------------------------------------------/ 
 ##                                                        /
 ##> Profesor: Christian Salas Eljatib                    /
@@ -76,10 +76,11 @@ tapply(trl$fe, trl$dap.cl, sum)
 sum(tapply(trl$fe, trl$dap.cl, sum))
 #....con
 nha
+
 #=====================================================================
-##* 3b) Empleando la funcion stantab() para constuir la tabla de rodal
+##* 3b) Usando la funcion sizedplot() para constuir la tabla de rodal
 #=====================================================================
-trod<-standtab(data=trl,plot.area="sup.parce",y.for.class = "dap",
+trod<-sizedtab(data=trl,plot.area="sup.parce",y.for.class = "dap",
          yclass.amp = w.amp)
 trod
 #comparando
@@ -89,7 +90,7 @@ nha
 ##========================================
 ##* 3c) Grafico de distribucion diametrica
 #=========================================
-sizedplot(trod,xlab="Clase diametrica (cm)",
+sizedplot(trod,xlab="Clase diamétrica (cm)",
           ylab="Densidad (arb/ha)")
 
 
@@ -101,7 +102,7 @@ table(trl$spec)
 trod.spec<-update(trod, factvar="spec")
 st<-trod.spec
 
-sizedplot(st,xlab="Clase diametrica (cm)",
+sizedplot(st,xlab="Clase diamétrica (cm)",
           ylab="Densidad (arb/ha)")
 sizedplot(st, legend.pos = "topleft")
 
@@ -109,7 +110,8 @@ sizedplot(st, legend.pos = "topleft")
 sizedplot(st, palette = "Viridis")
 sizedplot(st, palette = "Set 2")
 sizedplot(st, palette = "Blues 3")
-sizedplot(st, palette = "Viridis", legend.title = "Species")
+sizedplot(st, palette = "Viridis", legend.title = "Species",
+          xlab = "Diameter class (cm)", ylab="Density (trees/ha)")
 
 #~~~~~~~~
 ##Guarda esta ultima tabla de rodal, que incluye 
