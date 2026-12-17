@@ -102,17 +102,19 @@ sizedplot(trod,xlab="Clase diamétrica (cm)",ylab="Densidad (arb/ha)")
 trod.tot<-update(trod, add.total.row = TRUE)
 trod.tot
 
-
 #~~~~~~~~
 ##Guarda esta ultima tabla de rodal, que incluye 
 ## una fila con el total, a un archivo fisico. 
 ## (Activar la siguiente linea)
 #write.csv(trod.tot,file="tabrodal.csv",row.names=FALSE)
 #~~~~~~~~
-#* otra forma de realizar el grafico
-barplot(trod$nha.cl,las=1,col="blue",xlab="Clase diamétrica (cm)",
-        ylab="Densidad (arb/ha)",names.arg = trod$dap.cl)
-abline(h=0)
+
+##+ Tabla de rodal que incluye el area basal
+## uso de update() para la funcion sizedtab(), 
+update(trod, want.basal.area = TRUE)
+## replica todo lo que definio al objeto 'trod', con nuevas o
+#diferentes opciones
+
 
 #╔══════════════════════╗
 #║ Fin del script:      ║

@@ -107,7 +107,7 @@ nha
 #=====================================================================
 ##* 5b) Empleando la funcion stantab() para constuir la tabla de rodal
 #=====================================================================
-trod<-standtab(data=trl,plot.area="sup.parce",y.for.class = "dap",
+trod<-sizedtab(data=trl,plot.area="sup.parce",y.for.class = "dap",
          yclass.amp = w.amp)
 trod
 #comparando
@@ -117,15 +117,10 @@ nha
 ##========================================
 ##* 5c) Grafico de distribucion diametrica
 #=========================================
-barplot(trod$nha.cl,las=1,col="gray",xlab="Clase diametrica (cm)",
-        ylab="Densidad (arb/ha)",names.arg = trod$dap.cl)
-abline(h=0)
+##Graficando la distribucion diametrica de la densidad
+sizedplot(trod,xlab="Clase diamétrica (cm)",ylab="Densidad (arb/ha)")
 
 
-
-#Tabla de rodal que incluye el area basal
-standtab(data=trl,plot.area="sup.parce",y.for.class = "dap",
-         yclass.amp = w.amp,want.basal.area = TRUE)
 
 
 ##===================================
