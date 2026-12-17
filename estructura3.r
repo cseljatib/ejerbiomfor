@@ -191,26 +191,26 @@ sort(unique(trl$dap.cl))
 length(unique(trl$dap.cl))
 
 #6a) Tabla de rodal, por parcela
-trod.pp<-standtab(data = trl, plot.area = "sup.parce",
-                    y.for.class = "dap",yclass.amp = w.amp,
+trod.pp<-sizedtab(data=trl,plot.area="sup.parce",y.for.class = "dap",
+               yclass.amp = w.amp,
                     plot.id="parce",out.byplotid=TRUE)
 
 head(trod.pp,14)
 tail(trod.pp,14)
 
 
-sizedplot(trod.pp, panel = "parce", panel.ncol = 2)
+sizedplot(trod.pp, panel = "parce", panel.ncol = 2,
+ xlab="Clase diamétrica (cm)",ylab="Densidad (arb/ha)")
 
-#tabla de rodal media
-trod.med<-tapply(trod.pp$nha.cl,trod.pp$dap.cl,mean)
+#tabla de rodal media (camino largo)
+tapply(trod.pp$nha.cl,trod.pp$dap.cl,mean)
 #comparando 
-sum(trod.med)
+sum(tapply(trod.pp$nha.cl,trod.pp$dap.cl,mean))
 nha.med
 
 #6b. Tabla de rodal del muestreo (media)
-trod<-standtab(data = trl, plot.area = "sup.parce",
-                    y.for.class = "dap",yclass.amp = w.amp,
-                    plot.id="parce",out.byplotid=FALSE)
+trod<-sizedtab(data=trl,plot.area="sup.parce",y.for.class = "dap",
+               yclass.amp = w.amp,plot.id="parce",out.byplotid=FALSE)
 trod
 
 #comparando 
@@ -220,21 +220,17 @@ nha.med
 #==============================
 #7) Grafico de distribucion diametrica media
 #==============================
-barplot(trod$nha.cl,las=1,col="green",
-        xlab="Clase diametrica (cm)", ylab="Densidad (arb/ha)",
-        names.arg = trod$dap.cl)
-abline(h=0)
-
+sizedplot(trod,xlab="Clase diamétrica (cm)",
+          ylab="Densidad (arb/ha)")
 
 head(trl)
 #==============================
 #8) Tabla de rodal y existencias 
 #==============================
 #8a) por parcela
-tre.pp<-standtab(data=trl,plot.area="sup.parce",y.for.class = "dap",
-              yclass.amp = w.amp,want.basal.area = TRUE,
-              htree.var = "hf",y="v",vtree.var = "v",
-              plot.id="parce",out.byplotid=TRUE)
+tre.pp<-sizedtab(data=trl,plot.area="sup.parce",y.for.class = "dap",
+   yclass.amp = w.amp,plot.id="parce",out.byplotid=TRUE,
+   want.basal.area = TRUE,htree.var = "hf",y="v",vtree.var = "v")
 
 head(tre.pp,14)
 tail(tre.pp,14)
@@ -247,16 +243,12 @@ sum(tre.g.med)
 gha.med
 
 ##camino largo, por ejemplo con vha
-tre.v.med<-tapply(tre.pp$vha.cl,trod.pp$dap.cl,mean)
+tapply(tre.pp$vha.cl,trod.pp$dap.cl,mean)
 #comparando 
-sum(tre.v.med)
+sum(tapply(tre.pp$vha.cl,trod.pp$dap.cl,mean))
 vha.med
 
-tre<-standtab(data=trl,plot.area="sup.parce",y.for.class = "dap",
-              yclass.amp = w.amp,want.basal.area = TRUE,
-              htree.var = "hf",y="v",vtree.var = "v",
-              plot.id="parce",out.byplotid=FALSE)
-
+tre<-update(tre.pp, out.byplotid=FALSE)
 tre
 
 
@@ -277,10 +269,7 @@ tre
 # incluya una fila con el total
 #==============================
 #opcion 'add.final.row'
-tre.total<-standtab(data=trl,plot.area="sup.parce",y.for.class = "dap",
-              yclass.amp = w.amp,want.basal.area = TRUE,
-              htree.var = "hf",y="v",vtree.var = "v",
-         plot.id="parce",out.byplotid=FALSE,add.total.row=TRUE)
+tre.total<-update(tre, add.total.row=TRUE)
 tre.total
 
 

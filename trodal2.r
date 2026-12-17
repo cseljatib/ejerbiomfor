@@ -97,7 +97,6 @@ sizedplot(trod,xlab="Clase diamétrica (cm)",
 ##===================================
 ##* 4) Tabla de rodal segregada por un factor
 #==============================
-head(trl)
 table(trl$spec)
 trod.spec<-update(trod, factvar="spec")
 st<-trod.spec
