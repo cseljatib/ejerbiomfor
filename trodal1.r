@@ -110,7 +110,9 @@ trod.tot
 #~~~~~~~~
 
 ##+ Tabla de rodal que incluye el area basal
-## uso de update() para la funcion sizedtab(), 
+## Implica activar opcion 'want.basal.area' de funcion 'sizedtab()'
+## Para eso emplearemos la alternativa update() implementada para
+## la funcion sizedtab(), como sigue
 update(trod, want.basal.area = TRUE)
 ## replica todo lo que definio al objeto 'trod', con nuevas o
 #diferentes opciones

@@ -99,18 +99,18 @@ sizedplot(trod,xlab="Clase diamétrica (cm)",
 #==============================
 table(trl$spec)
 trod.spec<-update(trod, factvar="spec")
-st<-trod.spec
+trod.spec
 
-sizedplot(st,xlab="Clase diamétrica (cm)",
+sizedplot(trod.spec,xlab="Clase diamétrica (cm)",
           ylab="Densidad (arb/ha)")
-sizedplot(st, legend.pos = "topleft")
+sizedplot(trod.spec, legend.pos = "topleft")
 
 #cambiando colores
-sizedplot(st, palette = "Viridis")
-sizedplot(st, palette = "Set 2")
-sizedplot(st, palette = "Blues 3")
-sizedplot(st, palette = "Viridis", legend.title = "Species",
-          xlab = "Diameter class (cm)", ylab="Density (trees/ha)")
+sizedplot(trod.spec, palette = "Viridis")
+sizedplot(trod.spec, palette = "Set 2")
+sizedplot(trod.spec, palette = "Blues 3")
+sizedplot(trod.spec, palette = "Viridis", legend.title = "Species",
+      xlab = "Diameter class (cm)", ylab="Density (trees/ha)")
 
 #~~~~~~~~
 ##Guarda esta ultima tabla de rodal, que incluye 

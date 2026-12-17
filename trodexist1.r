@@ -121,14 +121,20 @@ nha
 sizedplot(trod,xlab="Clase diamétrica (cm)",ylab="Densidad (arb/ha)")
 
 
-
-
 ##===================================
 ##* 6) Tabla de rodal y existencias
 #====================================
-tre<-standtab(data=trl,plot.area="sup.parce",y.for.class = "dap",
-              yclass.amp = w.amp,want.basal.area = TRUE,
-              htree.var = "atot",y="v",vtree.var = "v")
+## Implica activar opciones 'y', 'htree.var' y 'vtree.var' de la
+##  funcion 'sizedtab()'. 
+## Para eso emplearemos la alternativa update() implementada para
+## la funcion sizedtab(), como sigue
+update(trod, htree.var = "atot",vtree.var = "v",y="v")
+## replica todo lo que definio al objeto 'trod', con nuevas o
+#diferentes opciones
+
+#y si quieremos agregar el area basal por clase diametrica, entonces
+tre<-update(trod, htree.var = "atot",vtree.var = "v",y="v",
+            want.basal.area = TRUE)
 
 tre
 
@@ -143,10 +149,8 @@ sum(tre$vha.cl)
 vha<-var.pplot$vha;vha
 
 ##Distribucion del volumen por clase diametrica
-barplot(tre$vha.cl,las=1,col="yellow",
-        ylab="Volumen (m3/ha)", xlab="Clase diametrica (cm)",
-        names.arg = tre$dap.cl)
-abline(h=0)
+sizedplot(tre,y="vha.cl",ylab="Volumen (m3/ha)",
+          xlab="Clase diametrica (cm)")
 
 
 #*================================================================
@@ -166,7 +170,7 @@ tre.tot
 #~~~~~~~~
 ##+ Como se debe calcular la altura media del rodal, a partir de una
 # tabla de rodal y existencias?
-#Hint: repise el calculo de la media ponderada.....
+#Hint: revise el calculo de la media ponderada.....
 #*================================================================
 
 #╔═════════════════╗
